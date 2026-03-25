@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проверка соцсетей по номеру телефона</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 32px;
+            padding: 40px;
+            max-width: 550px;
+            width: 100%;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .phone-input {
+            display: flex;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .phone-input:focus-within {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+
+        .country-code {
+            background: #f7fafc;
+            padding: 14px 16px;
+            font-weight: 500;
+            border-right: 2px solid #e2e8f0;
+        }
+
+        #phone {
+            flex: 1;
+            padding: 14px 16px;
+            border: none;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #a0aec0;
+            margin-top: 6px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding: 12px;
+            background: #f7fafc;
+            border-radius: 12px;
+        }
+
+        .checkbox-group input {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+        }
+
+        .checkbox-group label {
+            font-size: 13px;
+            color: #4a5568;
+            margin: 0;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 2px solid #e2e8f0;
+            display: none;
+        }
+
+        .result h3 {
+            font-size: 18px;
+            margin-bottom: 16px;
+            color: #2d3748;
+        }
+
+        .social-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: #f7fafc;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        .social-name {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status.found {
+            background: #c6f6d5;
+            color: #276749;
+        }
+
+        .status.not-found {
+            background: #fed7d7;
+            color: #9b2c2c;
+        }
+
+        .footer-note {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 12px;
+            color: #a0aec0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>📱 Проверь свои соцсети</h1>
+        <p class="subtitle">Введите ваш номер телефона</p>
+
+        <div class="input-group">
+            <label>Номер телефона</label>
+            <div class="phone-input">
+                <span class="country-code">+7</span>
+                <input type="tel" id="phone" placeholder="999 123-45-67" autocomplete="off">
+            </div>
+            <div class="hint">Введите 10 цифр после +7</div>
+        </div>
+
+        <div class="checkbox-group">
+            <input type="checkbox" id="consent">
+            <label>Я подтверждаю, что проверяю <strong>свой собственный номер</strong> и даю согласие</label>
+        </div>
+
+        <button class="btn" id="checkBtn" disabled>🔍 Проверить</button>
+
+        <div id="result" class="result">
+            <h3>📱 Результаты для номера <span id="displayPhone"></span></h3>
+            <div id="socialList"></div>
+            <div class="footer-note" style="margin-top: 16px;">
+                ℹ️ Информация предоставлена только для вашего номера
+            </div>
+        </div>
+
+        <div class="footer-note">
+            🔒 Ваш номер не сохраняется • Проверяем Telegram, WhatsApp, Viber, Signal
+        </div>
+    </div>
+
+    <script>
+        const phoneInput = document.getElementById('phone');
+        const consentCheck = document.getElementById('consent');
+        const checkBtn = document.getElementById('checkBtn');
+        const resultDiv = document.getElementById('result');
+        const displayPhone = document.getElementById('displayPhone');
+        const socialList = document.getElementById('socialList');
+
+        function validatePhone(phone) {
+            const cleaned = phone.replace(/[\s\-\(\)]/g, '');
+            return /^[0-9]{10}$/.test(cleaned);
+        }
+
+        phoneInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/[^\d]/g, '');
+            if (value.length > 10) value = value.slice(0, 10);
+            const formatted = value.replace(/(\d{3})(\d{3})(\d{2})(\d{2})/, '$1 $2-$3-$4');
+            e.target.value = formatted;
+            
+            const isValid = validatePhone(value);
+            checkBtn.disabled = !(isValid && consentCheck.checked);
+        });
+
+        consentCheck.addEventListener('change', () => {
+            const phone = phoneInput.value.replace(/[\s\-\(\)]/g, '');
+            const isValid = validatePhone(phone);
+            checkBtn.disabled = !(isValid && consentCheck.checked);
+        });
+
+        async function checkSocialNetworks(phoneNumber) {
+            // Имитация загрузки
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            
+            // Демо-результаты (в реальном сервисе здесь будет API)
+            return {
+                telegram: true,
+                whatsapp: true,
+                viber: Math.random() > 0.5,
+                signal: Math.random() > 0.7
+            };
+        }
+
+        function formatDisplay(phone) {
+            if (phone.length === 10) {
+                return `${phone.slice(0, 3)} ${phone.slice(3, 6)}-${phone.slice(6, 8)}-${phone.slice(8, 10)}`;
+            }
+            return phone;
+        }
+
+        function displayResults(phone, results) {
+            displayPhone.textContent = formatDisplay(phone);
+            
+            const socials = [
+                { name: 'Telegram', icon: '💬', key: 'telegram' },
+                { name: 'WhatsApp', icon: '💚', key: 'whatsapp' },
+                { name: 'Viber', icon: '💜', key: 'viber' },
+                { name: 'Signal', icon: '🔵', key: 'signal' }
+            ];
+            
+            let html = '';
+            for (const social of socials) {
+                const found = results[social.key];
+                const statusClass = found ? 'found' : 'not-found';
+                const statusText = found ? '✅ Найден' : '❌ Не найден';
+                
+                html += `
+                    <div class="social-item">
+                        <div class="social-name">
+                            <span>${social.icon}</span>
+                            <span>${social.name}</span>
+                        </div>
+                        <div class="status ${statusClass}">${statusText}</div>
+                    </div>
+                `;
+            }
+            
+            socialList.innerHTML = html;
+            resultDiv.style.display = 'block';
+        }
+
+        checkBtn.addEventListener('click', async () => {
+            const rawPhone = phoneInput.value.replace(/[\s\-\(\)]/g, '');
+            if (!validatePhone(rawPhone)) {
+                alert('Введите корректный номер (10 цифр после +7)');
+                return;
+            }
+            
+            checkBtn.disabled = true;
+            checkBtn.textContent = '⏳ Проверяем...';
+            
+            try {
+                const results = await checkSocialNetworks(rawPhone);
+                displayResults(rawPhone, results);
+            } catch (error) {
+                alert('Ошибка при проверке. Попробуйте позже.');
+            } finally {
+                checkBtn.disabled = false;
+                checkBtn.textContent = '🔍 Проверить';
+            }
+        });
+    </script>
+</body>
+</html>
